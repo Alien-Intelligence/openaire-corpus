@@ -9,9 +9,11 @@ node_modules
 .env.local
 .env.*.local
 
-# The worker has its own image (worker/Dockerfile.worker); don't bloat the
-# app context with it or its local sandbox data.
+# The worker has its own image (worker-v2/Dockerfile); don't bloat the
+# app context with it or its local sandbox data. (tsconfig already excludes
+# worker-v2 from type-check; this keeps it out of the image too.)
 worker
+worker-v2
 
 # Docs, design, scratch — irrelevant to the runtime image.
 ai_docs
