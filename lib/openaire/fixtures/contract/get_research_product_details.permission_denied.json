@@ -1,0 +1,9 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"error\":{\"message\":\"token rejected by the Graph\",\"code\":\"permission_denied\",\"status_code\":403}}"
+    }
+  ],
+  "isError": true
+}

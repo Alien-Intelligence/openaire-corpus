@@ -1,0 +1,9 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"error\":{\"message\":\"identifier must not be empty\",\"code\":\"invalid_argument\"}}"
+    }
+  ],
+  "isError": true
+}
