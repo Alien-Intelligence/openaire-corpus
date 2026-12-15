@@ -128,25 +128,25 @@ describe("OpenaireClient.getResearchProduct: contract", () => {
   it("keeps the fields the app does not read in the product, for rawMetadata", async () => {
     serve("contract/get_research_product_details.json")
     const product = await new OpenaireClient().getResearchProduct(PROD_DOI)
-    assert.match(String(product.explore_url), /^https:\/\/explore\.openaire\.eu\//)
+    assert.match(String(Reflect.get(product, "explore_url")), /^https:\/\/explore\.openaire\.eu\//)
   })
 
-  it("rejects a record without the required text_source and retries it", async () => {
+  it("rejects a record without the required text_source, without retrying", async () => {
     serve("contract/get_research_product_details.missing_text_source.json")
     await assert.rejects(
       new OpenaireClient().getResearchProduct(PROD_DOI),
       (err: unknown) => err instanceof McpError && /text_source/.test(err.message),
     )
-    assert.equal(toolCalls, 3)
+    assert.equal(toolCalls, 1)
   })
 
-  it("rejects a record without an id and retries it", async () => {
+  it("rejects a record without an id, without retrying", async () => {
     serve("contract/get_research_product_details.missing_id.json")
     await assert.rejects(
       new OpenaireClient().getResearchProduct(PROD_DOI),
       (err: unknown) => err instanceof McpError && /\bid\b/.test(err.message),
     )
-    assert.equal(toolCalls, 3)
+    assert.equal(toolCalls, 1)
   })
 
   it("reads a body with a root success as an envelope: no data is malformed", async () => {
