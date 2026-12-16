@@ -150,6 +150,51 @@ export const MCP_PROTOCOL_VERSION = "2025-06-18"
 export const MCP_CLIENT_NAME = "openaire-corpus-research"
 export const MCP_CLIENT_VERSION = "0.1.0"
 
+/** Prefix of a data line in an MCP streamable-HTTP (SSE) response. */
+export const MCP_SSE_DATA_PREFIX = "data: "
+
+/** Characters of an upstream error body kept in an McpError message. */
+export const MCP_ERROR_BODY_PREVIEW_CHARS = 200
+
+/** The mcp-openaire tool that dereferences one research product by DOI or id. */
+export const OPENAIRE_PRODUCT_DETAILS_TOOL = "openaire_get_research_product_details"
+
+/**
+ * Wire strings of an MCP tool result body, read by lib/mcp/tool-result.ts.
+ * `success`/`data` belong to the old envelope; `error`, `message`, `code`,
+ * `problems` to the contract failure body; `status_code`, `problems` and
+ * `notices` appear in both. `wrappedResult` is the single key FastMCP puts in
+ * structuredContent when it wraps a text result (`{ result: "<json string>" }`).
+ */
+export const MCP_RESULT_KEY = {
+  success: "success",
+  data: "data",
+  error: "error",
+  message: "message",
+  code: "code",
+  statusCode: "status_code",
+  problems: "problems",
+  notices: "notices",
+  wrappedResult: "result",
+} as const
+
+/** `error.code` values of a contract failure that change how a caller reacts. */
+export const MCP_ERROR_CODE = {
+  notFound: "not_found",
+  invalidArgument: "invalid_argument",
+  permissionDenied: "permission_denied",
+} as const
+
+/**
+ * `text_source` of a contract `openaire_get_research_product_details` result:
+ * `description` when `text` is the record's own prose, `card` when the MCP built
+ * a plain-text field card because the record has none. A card is never an abstract.
+ */
+export const OPENAIRE_TEXT_SOURCE = {
+  description: "description",
+  card: "card",
+} as const
+
 /** Total call attempts (1 initial + N-1 retries) per MCP request. */
 export const OPENAIRE_MCP_RETRY_ATTEMPTS = 3
 

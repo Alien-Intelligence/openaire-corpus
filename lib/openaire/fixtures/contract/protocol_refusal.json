@@ -1,0 +1,9 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "Input validation error: 'identifier' is a required property"
+    }
+  ],
+  "isError": true
+}

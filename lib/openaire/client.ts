@@ -14,25 +14,46 @@ import "server-only"
 // Auth: opaque service Bearer token (OPENAIRE_MCP_TOKEN). The mcp-base layer
 // fronts the OpenAIRE Graph and returns a flattened product (see
 // lib/openaire/types.ts). The MCP wraps payloads twice: JSON-RPC
-// `result.content[0].text` holds a JSON string, itself the mcp-base envelope
-// `{ success, data|error }` — `data` is the product.
+// `result.content[0].text` holds a JSON string, which is either the old mcp-base
+// envelope `{ success, data|error }` or the contract result object itself
+// (SDS-1244). lib/mcp/tool-result.ts reads both; this client maps each to the
+// internal product and each failure to the typed errors of lib/mcp/errors.ts.
 
 import {
   MCP_CLIENT_NAME,
   MCP_CLIENT_VERSION,
+  MCP_ERROR_BODY_PREVIEW_CHARS,
+  MCP_ERROR_CODE,
   MCP_PROTOCOL_VERSION,
+  MCP_SSE_DATA_PREFIX,
   OPENAIRE_MCP_RETRY_ATTEMPTS,
   OPENAIRE_MCP_RETRY_BASE_MS,
   OPENAIRE_MCP_RETRY_CAP_MS,
   OPENAIRE_MCP_TIMEOUT_MS,
+  OPENAIRE_PRODUCT_DETAILS_TOOL,
   OPENAIRE_RESOLVE_CONCURRENCY,
+  OPENAIRE_TEXT_SOURCE,
 } from "@/lib/constants"
 import { requireMcpEnv } from "@/lib/env"
 import { withTimeout } from "@/lib/mcp/abort"
-import { McpAuthError, McpError, McpNotFoundError } from "@/lib/mcp/errors"
+import {
+  McpAuthError,
+  McpError,
+  McpInvalidRequestError,
+  McpNotFoundError,
+} from "@/lib/mcp/errors"
 import { withConcurrency, withRetry } from "@/lib/mcp/retry"
+import {
+  readMcpToolResult,
+  type McpFailedOutcome,
+  type McpOkOutcome,
+} from "@/lib/mcp/tool-result"
 import { normalizeDoi, stripEntityPrefix } from "@/lib/mcp/vocab"
-import type { OaResearchProduct } from "@/lib/openaire/types"
+import {
+  oaProductEnvelopeSchema,
+  oaProductRecordSchema,
+  type OaResearchProduct,
+} from "@/lib/openaire/types"
 
 // ---------------------------------------------------------------------------
 // Result shape
@@ -44,23 +65,25 @@ export type ResolveResult =
   | { id: string; ok: false; error: unknown }
 
 function isTerminal(err: unknown): boolean {
-  return err instanceof McpAuthError || err instanceof McpNotFoundError
+  return (
+    err instanceof McpAuthError ||
+    err instanceof McpNotFoundError ||
+    err instanceof McpInvalidRequestError
+  )
 }
 
 // ---------------------------------------------------------------------------
-// Envelopes
+// JSON-RPC envelopes
 // ---------------------------------------------------------------------------
-
-interface McpEnvelope<T> {
-  success: boolean
-  data?: T
-  error?: string
-}
 
 interface JsonRpcOk {
   jsonrpc: "2.0"
   id: string
-  result: { content?: Array<{ type: string; text: string }>; isError?: boolean }
+  result: {
+    content?: Array<{ type: string; text: string }>
+    isError?: boolean
+    structuredContent?: unknown
+  }
 }
 interface JsonRpcErr {
   jsonrpc: "2.0"
@@ -116,17 +139,10 @@ export class OpenaireClient {
    * failure.
    */
   async getResearchProduct(identifier: string): Promise<OaResearchProduct> {
-    const env = await this.callTool<McpEnvelope<OaResearchProduct>>(
-      "openaire_get_research_product_details",
-      { identifier },
-    )
-    const data = this.unwrap(env, "openaire_get_research_product_details")
-    if (!data || typeof data.id !== "string") {
-      throw new McpError(
-        `openaire_get_research_product_details returned no product for ${identifier}`,
-      )
-    }
-    return data
+    const outcome = await this.callTool(OPENAIRE_PRODUCT_DETAILS_TOOL, {
+      identifier,
+    })
+    return this.toProduct(outcome, identifier)
   }
 
   /**
@@ -153,14 +169,55 @@ export class OpenaireClient {
   // Private
   // -------------------------------------------------------------------------
 
-  private unwrap<T>(env: McpEnvelope<T>, tool: string): T {
-    if (!env.success) {
-      throw new McpError(`${tool} failed: ${env.error ?? "unknown error"}`)
+  /**
+   * Map a successful `openaire_get_research_product_details` outcome to the
+   * internal product, per wire shape. The envelope's `abstract` is the record's
+   * prose. The contract's `text` is the prose only when `text_source` says so;
+   * a `card` (the MCP's plain-text field summary for a record with no prose) is
+   * never stored as an abstract.
+   */
+  private toProduct(outcome: McpOkOutcome, identifier: string): OaResearchProduct {
+    const tool = OPENAIRE_PRODUCT_DETAILS_TOOL
+    if (outcome.shape === "envelope") {
+      const parsed = oaProductEnvelopeSchema.safeParse(outcome.data)
+      if (!parsed.success) {
+        throw new McpError(
+          `${tool} returned no usable product for ${identifier}: ${parsed.error.message}`,
+        )
+      }
+      return parsed.data
     }
-    if (env.data === undefined) {
-      throw new McpError(`${tool} returned success but no data`)
+    const parsed = oaProductRecordSchema.safeParse(outcome.data)
+    if (!parsed.success) {
+      throw new McpError(
+        `${tool} returned no usable product for ${identifier}: ${parsed.error.message}`,
+      )
     }
-    return env.data
+    const { text, text_source: textSource, ...rest } = parsed.data
+    return {
+      ...rest,
+      abstract: textSource === OPENAIRE_TEXT_SOURCE.description ? text : null,
+    }
+  }
+
+  /**
+   * A failed tool result as the typed error the retry loop and callers expect.
+   * Contract codes decide retryability: a `not_found`, a refused request or a
+   * permission failure cannot change on a retry; everything else (upstream
+   * outage, internal error, envelope or plain-text failure) is retried.
+   */
+  private failureError(name: string, failure: McpFailedOutcome): McpError {
+    const message = `OpenAIRE MCP tool ${name} failed: ${failure.message}`
+    switch (failure.code) {
+      case MCP_ERROR_CODE.notFound:
+        return new McpNotFoundError(message)
+      case MCP_ERROR_CODE.invalidArgument:
+        return new McpInvalidRequestError(message)
+      case MCP_ERROR_CODE.permissionDenied:
+        return new McpAuthError(message)
+      default:
+        return new McpError(message)
+    }
   }
 
   private ensureSession(): Promise<string | null> {
@@ -194,14 +251,31 @@ export class OpenaireClient {
     if (!res.ok) {
       const body = await res.text().catch(() => "")
       throw new McpError(
-        `OpenAIRE MCP initialize failed (HTTP ${res.status}): ${body.slice(0, 200)}`,
+        `OpenAIRE MCP initialize failed (HTTP ${res.status}): ${body.slice(0, MCP_ERROR_BODY_PREVIEW_CHARS)}`,
       )
     }
     // Stateless mcp-base → no header; that's fine, callers omit it.
     return res.headers.get("mcp-session-id")
   }
 
-  private async callTool<T>(name: string, args: unknown): Promise<T> {
+  private async callTool(name: string, args: unknown): Promise<McpOkOutcome> {
+    const outcome = await this.callToolWithRetry(name, args)
+    // A soft failure (the tool answered `isError` false with a failure body) is
+    // an answer, not a transport fault: it is raised here, after the retry loop,
+    // so it is not retried (unchanged from before the contract).
+    if (outcome.kind === "failed") throw this.failureError(name, outcome)
+    return outcome
+  }
+
+  /**
+   * One tools/call with exponential backoff. Returns the ok outcome or a soft
+   * failure; transport faults, `isError` results and malformed results throw
+   * (and are retried unless terminal).
+   */
+  private async callToolWithRetry(
+    name: string,
+    args: unknown,
+  ): Promise<McpOkOutcome | McpFailedOutcome> {
     return withRetry(
       async () => {
         const id = crypto.randomUUID()
@@ -235,7 +309,7 @@ export class OpenaireClient {
           // Likely a stale session — drop it so the retry re-initializes.
           this.sessionPromise = null
           const body = await res.text().catch(() => "")
-          throw new McpError(`OpenAIRE MCP HTTP 400 calling ${name}: ${body.slice(0, 200)}`)
+          throw new McpError(`OpenAIRE MCP HTTP 400 calling ${name}: ${body.slice(0, MCP_ERROR_BODY_PREVIEW_CHARS)}`)
         }
         if (!res.ok) {
           throw new McpError(`OpenAIRE MCP HTTP ${res.status} calling ${name}`)
@@ -245,11 +319,11 @@ export class OpenaireClient {
         let envelope: JsonRpcEnvelope
         if (ct.includes("text/event-stream")) {
           const text = await res.text()
-          const dataLine = text.split("\n").find((l) => l.startsWith("data: "))
+          const dataLine = text.split("\n").find((l) => l.startsWith(MCP_SSE_DATA_PREFIX))
           if (!dataLine) {
             throw new McpError(`OpenAIRE MCP SSE response had no data line for ${name}`)
           }
-          envelope = JSON.parse(dataLine.slice(6)) as JsonRpcEnvelope
+          envelope = JSON.parse(dataLine.slice(MCP_SSE_DATA_PREFIX.length)) as JsonRpcEnvelope
         } else {
           envelope = (await res.json()) as JsonRpcEnvelope
         }
@@ -257,14 +331,22 @@ export class OpenaireClient {
         if ("error" in envelope) {
           throw new McpError(`OpenAIRE MCP JSON-RPC error for ${name}: ${envelope.error.message}`)
         }
-        const contentText = envelope.result?.content?.[0]?.text
-        if (envelope.result?.isError) {
-          throw new McpError(`OpenAIRE MCP tool ${name} failed: ${contentText ?? "(no message)"}`)
+        const outcome = readMcpToolResult({
+          isError: envelope.result?.isError,
+          text: envelope.result?.content?.[0]?.text,
+          structuredContent: envelope.result?.structuredContent,
+        })
+        switch (outcome.kind) {
+          case "ok":
+            return outcome
+          case "failed":
+            if (envelope.result?.isError === true) throw this.failureError(name, outcome)
+            return outcome
+          case "malformed":
+            throw new McpError(
+              `OpenAIRE MCP returned a malformed result for ${name}: ${outcome.reason}`,
+            )
         }
-        if (typeof contentText !== "string") {
-          throw new McpError(`OpenAIRE MCP returned no text content for ${name}`)
-        }
-        return JSON.parse(contentText) as T
       },
       {
         attempts: OPENAIRE_MCP_RETRY_ATTEMPTS,

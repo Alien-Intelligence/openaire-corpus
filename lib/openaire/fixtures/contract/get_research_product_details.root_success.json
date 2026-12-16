@@ -1,0 +1,118 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\n  \"success\": true,\n  \"id\": \"doi_dedup___::79deebd6096b05aec00813b7000c010a\",\n  \"title\": \"Highly accurate protein structure prediction with AlphaFold\",\n  \"url\": \"https://doi.org/10.1038/s41586-021-03819-2\",\n  \"text\": \"<jats:title>Abstract</jats:title>                   <jats:p>                     Proteins are essential to life, and understanding their structure can facilitate a mechanistic understanding of their function. Through an enormous experimental effort                     <jats:sup>1–4</jats:sup>                     , the structures of around 100,000 unique proteins have been determined                     <jats:sup>5</jats:sup>                     , but this represents a small fraction of the billions of known protein sequences                     <jats:sup>6,7</jats:sup>                     . Structural coverage is bottlenecked by the months to years of painstaking effort required to determine a single protein structure. Accurate computational approaches are needed to address this gap and to enable large-scale structural bioinformatics. Predicting the three-dimensional structure that a protein will adopt based solely on its amino acid sequence—the structure prediction component of the ‘protein folding problem’                     <jats:sup>8</jats:sup>                     —has been an important open research problem for more than 50 years                     <jats:sup>9</jats:sup>                     . Despite recent progress                     <jats:sup>10–14</jats:sup>                     , existing methods fall far short of atomic accuracy, especially when no homologous structure is available. Here we provide the first computational method that can regularly predict protein structures with atomic accuracy even in cases in which no similar structure is known. We validated an entirely redesigned version of our neural network-based model, AlphaFold, in the challenging 14th Critical Assessment of protein Structure Prediction (CASP14)                     <jats:sup>15</jats:sup>                     , demonstrating accuracy competitive with experimental structures in a majority of cases and greatly outperforming other methods. Underpinning the latest version of AlphaFold is a novel machine learning approach that incorporates physical and biological knowledge about protein structure, leveraging multi-sequence alignments, into the design of the deep learning algorithm.                   </jats:p>\",\n  \"type\": \"publication\",\n  \"instance_type\": \"Article\",\n  \"authors\": [\n    {\n      \"name\": \"John Jumper\",\n      \"orcid\": \"0000-0001-6169-6580\",\n      \"affiliation\": null\n    },\n    {\n      \"name\": \"Richard Evans\",\n      \"orcid\": \"0000-0003-4675-8469\",\n      \"affiliation\": null\n    },\n    {\n      \"name\": \"Alexander Pritzel\",\n      \"orcid\": \"0000-0002-4233-9040\",\n      \"affiliation\": null\n    },\n    {\n      \"name\": \"Tim Green\",\n      \"orcid\": \"0000-0002-3227-1505\",\n      \"affiliation\": null\n    },\n    {\n      \"name\": \"Michael Figurnov\",\n      \"orcid\": \"0000-0003-1386-8741\",\n      \"affiliation\": null\n    },\n    {\n      \"name\": \"Olaf Ronneberger\",\n      \"orcid\": \"0000-0002-4266-1515\",\n      \"affiliation\": null\n    },\n    {\n      \"name\": \"Kathryn Tunyasuvunakool\",\n      \"orcid\": \"0000-0002-8594-1074\",\n      \"affiliation\": null\n    },\n    {\n      \"name\": \"Russ Bates\",\n      \"orcid\": \"0000-0002-4992-2319\",\n      \"affiliation\": null\n    },\n    {\n      \"name\": \"Augustin Žídek\",\n      \"orcid\": \"0000-0002-0748-9684\",\n      \"affiliation\": null\n    },\n    {\n      \"name\": \"Anna Potapenko\",\n      \"orcid\": \"0000-0003-0962-0794\",\n      \"affiliation\": null\n    }\n  ],\n  \"publication_date\": \"2021-07-15\",\n  \"doi\": \"10.1038/s41586-021-03819-2\",\n  \"publisher\": \"Springer Science and Business Media LLC\",\n  \"journal\": \"Nature\",\n  \"citations\": 41445,\n  \"open_access_color\": \"hybrid\",\n  \"is_green\": true,\n  \"is_in_diamond_journal\": false,\n  \"peer_reviewed\": true,\n  \"hosted_by\": [\n    \"Nature\",\n    \"PubMed Central\",\n    \"Unknown Repository\"\n  ],\n  \"collected_from\": [\n    \"Crossref\",\n    \"Europe PubMed Central\",\n    \"Microsoft Academic Graph\",\n    \"PubMed Central\",\n    \"UnpayWall\"\n  ],\n  \"apc\": null,\n  \"subjects\": [\n    \"Models, Molecular\",\n    \"Protein Folding\",\n    \"Protein Conformation\",\n    \"0206 medical engineering\",\n    \"Computational Biology\",\n    \"Proteins\",\n    \"Reproducibility of Results\",\n    \"02 engineering and technology\",\n    \"Article\",\n    \"Deep Learning\"\n  ],\n  \"metrics\": {\n    \"influence\": 0.0000011767454,\n    \"influence_class\": \"C1\",\n    \"popularity\": 0.000025960862,\n    \"popularity_class\": \"C1\",\n    \"impulse\": 23564,\n    \"impulse_class\": \"C1\",\n    \"citation_count\": 41445,\n    \"citation_class\": \"C1\",\n    \"downloads\": null,\n    \"views\": null\n  },\n  \"explore_url\": \"https://explore.openaire.eu/search/result?id=doi_dedup___%3A%3A79deebd6096b05aec00813b7000c010a\",\n  \"text_source\": \"description\"\n}"
+    }
+  ],
+  "structuredContent": {
+    "success": true,
+    "id": "doi_dedup___::79deebd6096b05aec00813b7000c010a",
+    "title": "Highly accurate protein structure prediction with AlphaFold",
+    "url": "https://doi.org/10.1038/s41586-021-03819-2",
+    "text": "<jats:title>Abstract</jats:title>                   <jats:p>                     Proteins are essential to life, and understanding their structure can facilitate a mechanistic understanding of their function. Through an enormous experimental effort                     <jats:sup>1–4</jats:sup>                     , the structures of around 100,000 unique proteins have been determined                     <jats:sup>5</jats:sup>                     , but this represents a small fraction of the billions of known protein sequences                     <jats:sup>6,7</jats:sup>                     . Structural coverage is bottlenecked by the months to years of painstaking effort required to determine a single protein structure. Accurate computational approaches are needed to address this gap and to enable large-scale structural bioinformatics. Predicting the three-dimensional structure that a protein will adopt based solely on its amino acid sequence—the structure prediction component of the ‘protein folding problem’                     <jats:sup>8</jats:sup>                     —has been an important open research problem for more than 50 years                     <jats:sup>9</jats:sup>                     . Despite recent progress                     <jats:sup>10–14</jats:sup>                     , existing methods fall far short of atomic accuracy, especially when no homologous structure is available. Here we provide the first computational method that can regularly predict protein structures with atomic accuracy even in cases in which no similar structure is known. We validated an entirely redesigned version of our neural network-based model, AlphaFold, in the challenging 14th Critical Assessment of protein Structure Prediction (CASP14)                     <jats:sup>15</jats:sup>                     , demonstrating accuracy competitive with experimental structures in a majority of cases and greatly outperforming other methods. Underpinning the latest version of AlphaFold is a novel machine learning approach that incorporates physical and biological knowledge about protein structure, leveraging multi-sequence alignments, into the design of the deep learning algorithm.                   </jats:p>",
+    "type": "publication",
+    "instance_type": "Article",
+    "authors": [
+      {
+        "name": "John Jumper",
+        "orcid": "0000-0001-6169-6580",
+        "affiliation": null
+      },
+      {
+        "name": "Richard Evans",
+        "orcid": "0000-0003-4675-8469",
+        "affiliation": null
+      },
+      {
+        "name": "Alexander Pritzel",
+        "orcid": "0000-0002-4233-9040",
+        "affiliation": null
+      },
+      {
+        "name": "Tim Green",
+        "orcid": "0000-0002-3227-1505",
+        "affiliation": null
+      },
+      {
+        "name": "Michael Figurnov",
+        "orcid": "0000-0003-1386-8741",
+        "affiliation": null
+      },
+      {
+        "name": "Olaf Ronneberger",
+        "orcid": "0000-0002-4266-1515",
+        "affiliation": null
+      },
+      {
+        "name": "Kathryn Tunyasuvunakool",
+        "orcid": "0000-0002-8594-1074",
+        "affiliation": null
+      },
+      {
+        "name": "Russ Bates",
+        "orcid": "0000-0002-4992-2319",
+        "affiliation": null
+      },
+      {
+        "name": "Augustin Žídek",
+        "orcid": "0000-0002-0748-9684",
+        "affiliation": null
+      },
+      {
+        "name": "Anna Potapenko",
+        "orcid": "0000-0003-0962-0794",
+        "affiliation": null
+      }
+    ],
+    "publication_date": "2021-07-15",
+    "doi": "10.1038/s41586-021-03819-2",
+    "publisher": "Springer Science and Business Media LLC",
+    "journal": "Nature",
+    "citations": 41445,
+    "open_access_color": "hybrid",
+    "is_green": true,
+    "is_in_diamond_journal": false,
+    "peer_reviewed": true,
+    "hosted_by": [
+      "Nature",
+      "PubMed Central",
+      "Unknown Repository"
+    ],
+    "collected_from": [
+      "Crossref",
+      "Europe PubMed Central",
+      "Microsoft Academic Graph",
+      "PubMed Central",
+      "UnpayWall"
+    ],
+    "apc": null,
+    "subjects": [
+      "Models, Molecular",
+      "Protein Folding",
+      "Protein Conformation",
+      "0206 medical engineering",
+      "Computational Biology",
+      "Proteins",
+      "Reproducibility of Results",
+      "02 engineering and technology",
+      "Article",
+      "Deep Learning"
+    ],
+    "metrics": {
+      "influence": 0.0000011767454,
+      "influence_class": "C1",
+      "popularity": 0.000025960862,
+      "popularity_class": "C1",
+      "impulse": 23564,
+      "impulse_class": "C1",
+      "citation_count": 41445,
+      "citation_class": "C1",
+      "downloads": null,
+      "views": null
+    },
+    "explore_url": "https://explore.openaire.eu/search/result?id=doi_dedup___%3A%3A79deebd6096b05aec00813b7000c010a",
+    "text_source": "description"
+  },
+  "isError": false
+}

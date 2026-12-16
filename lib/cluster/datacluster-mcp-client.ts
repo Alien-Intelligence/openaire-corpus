@@ -28,6 +28,7 @@ import {
   MCP_CLIENT_NAME,
   MCP_CLIENT_VERSION,
   MCP_PROTOCOL_VERSION,
+  MCP_SSE_DATA_PREFIX,
 } from "@/lib/constants"
 import { requireClusterEnv } from "@/lib/env"
 import { withTimeout } from "@/lib/mcp/abort"
@@ -587,13 +588,13 @@ export class DataclusterMcpClient {
 
         if (ct.includes("text/event-stream")) {
           const text = await res.text()
-          const dataLine = text.split("\n").find((l) => l.startsWith("data: "))
+          const dataLine = text.split("\n").find((l) => l.startsWith(MCP_SSE_DATA_PREFIX))
           if (!dataLine) {
             throw new DataclusterMcpError(
               `data-cluster MCP SSE response had no data line for ${name}`,
             )
           }
-          envelope = JSON.parse(dataLine.slice(6)) as JsonRpcEnvelope
+          envelope = JSON.parse(dataLine.slice(MCP_SSE_DATA_PREFIX.length)) as JsonRpcEnvelope
         } else {
           envelope = (await res.json()) as JsonRpcEnvelope
         }

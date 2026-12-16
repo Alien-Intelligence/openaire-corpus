@@ -1,0 +1,17 @@
+{
+  "_meta": {
+    "fastmcp": {
+      "wrap_result": true
+    }
+  },
+  "content": [
+    {
+      "text": "{\"success\": false, \"error\": \"Product not found: 10.9999/does-not-exist-sds1244\", \"_debug\": {\"api_urls_called\": [\"https://api.alien.club/external-apis/82/proxy/v3/research-products?pid=%2210.9999%2Fdoes-not-exist-sds1244%22&page=1&pageSize=1\"]}}",
+      "type": "text"
+    }
+  ],
+  "isError": false,
+  "structuredContent": {
+    "result": "{\"success\": false, \"error\": \"Product not found: 10.9999/does-not-exist-sds1244\", \"_debug\": {\"api_urls_called\": [\"https://api.alien.club/external-apis/82/proxy/v3/research-products?pid=%2210.9999%2Fdoes-not-exist-sds1244%22&page=1&pageSize=1\"]}}"
+  }
+}

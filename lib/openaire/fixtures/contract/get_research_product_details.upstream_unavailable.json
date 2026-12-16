@@ -1,0 +1,9 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"error\":{\"message\":\"OpenAIRE Graph is unavailable\",\"code\":\"upstream_unavailable\",\"status_code\":503}}"
+    }
+  ],
+  "isError": true
+}

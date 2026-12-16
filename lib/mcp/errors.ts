@@ -36,3 +36,14 @@ export class McpNotFoundError extends McpError {
     this.name = "McpNotFoundError"
   }
 }
+
+/**
+ * A tool refused the request itself (contract `error.code` `invalid_argument`).
+ * Terminal: the same request cannot succeed on a retry.
+ */
+export class McpInvalidRequestError extends McpError {
+  constructor(m = "MCP rejected the request") {
+    super(m)
+    this.name = "McpInvalidRequestError"
+  }
+}
