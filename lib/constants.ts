@@ -150,6 +150,15 @@ export const MCP_PROTOCOL_VERSION = "2025-06-18"
 export const MCP_CLIENT_NAME = "openaire-corpus-research"
 export const MCP_CLIENT_VERSION = "0.1.0"
 
+/** Prefix of a data line in an MCP streamable-HTTP (SSE) response. */
+export const MCP_SSE_DATA_PREFIX = "data: "
+
+/** Characters of an upstream error body kept in an McpError message. */
+export const MCP_ERROR_BODY_PREVIEW_CHARS = 200
+
+/** The mcp-openaire tool that dereferences one research product by DOI or id. */
+export const OPENAIRE_PRODUCT_DETAILS_TOOL = "openaire_get_research_product_details"
+
 /**
  * Wire strings of an MCP tool result body, read by lib/mcp/tool-result.ts.
  * `success`/`data` belong to the old envelope; `error`, `message`, `code`,

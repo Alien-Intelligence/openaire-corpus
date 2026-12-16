@@ -8,12 +8,15 @@ import { readFileSync } from "node:fs"
 import path from "node:path"
 import { after, afterEach, before, beforeEach, describe, it } from "node:test"
 
+import { OPENAIRE_MCP_RETRY_ATTEMPTS, OPENAIRE_PRODUCT_DETAILS_TOOL } from "@/lib/constants"
 import { McpAuthError, McpError, McpInvalidRequestError, McpNotFoundError } from "@/lib/mcp/errors"
 import { normalizeDocument } from "@/lib/mcp/normalize"
 import type { OpenaireClient as OpenaireClientType } from "@/lib/openaire/client"
 
 const FIXTURES = path.join(process.cwd(), "lib", "openaire", "fixtures")
-const TOOL = "openaire_get_research_product_details"
+const TOOL = OPENAIRE_PRODUCT_DETAILS_TOOL
+/** The prod fixture's description is a full abstract, far longer than any card line. */
+const FULL_ABSTRACT_MIN_CHARS = 1_000
 const PROD_DOI = "10.1038/s41586-021-03819-2"
 
 function fixture(name: string): unknown {
@@ -111,7 +114,7 @@ describe("OpenaireClient.getResearchProduct: contract", () => {
     assert.equal(fromContract.title, fromEnvelope.title)
     assert.equal(fromContract.doi, fromEnvelope.doi)
     assert.equal(fromContract.abstract, fromEnvelope.abstract)
-    assert.ok(fromContract.abstract && fromContract.abstract.length > 1000)
+    assert.ok(fromContract.abstract && fromContract.abstract.length > FULL_ABSTRACT_MIN_CHARS)
     assert.equal(fromContract.url, fromEnvelope.url)
     assert.deepEqual(fromContract.metrics, fromEnvelope.metrics)
     assert.equal(normalizeDocument(fromContract)?.abstract, normalizeDocument(fromEnvelope)?.abstract)
@@ -155,7 +158,7 @@ describe("OpenaireClient.getResearchProduct: contract", () => {
       new OpenaireClient().getResearchProduct(PROD_DOI),
       (err: unknown) => err instanceof McpError && /malformed/.test(err.message),
     )
-    assert.equal(toolCalls, 3)
+    assert.equal(toolCalls, OPENAIRE_MCP_RETRY_ATTEMPTS)
   })
 })
 
@@ -210,7 +213,7 @@ describe("OpenaireClient: contract failures", () => {
         !(err instanceof McpNotFoundError) &&
         /OpenAIRE Graph is unavailable/.test(err.message),
     )
-    assert.equal(toolCalls, 3)
+    assert.equal(toolCalls, OPENAIRE_MCP_RETRY_ATTEMPTS)
   })
 
   it("a plain-text isError (protocol refusal) is a retried McpError carrying the text", async () => {
@@ -219,6 +222,6 @@ describe("OpenaireClient: contract failures", () => {
       new OpenaireClient().getResearchProduct(PROD_DOI),
       (err: unknown) => err instanceof McpError && /'identifier' is a required property/.test(err.message),
     )
-    assert.equal(toolCalls, 3)
+    assert.equal(toolCalls, OPENAIRE_MCP_RETRY_ATTEMPTS)
   })
 })

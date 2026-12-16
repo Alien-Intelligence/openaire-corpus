@@ -15,50 +15,6 @@ import { z } from "zod"
 
 import { OPENAIRE_TEXT_SOURCE } from "@/lib/constants"
 
-export interface OaAuthor {
-  name?: string | null
-  orcid?: string | null
-  affiliation?: string | null
-}
-
-export interface OaMetrics {
-  influence?: number | null
-  influence_class?: string | null
-  popularity?: number | null
-  popularity_class?: string | null
-  impulse?: number | null
-  impulse_class?: string | null
-  citation_count?: number | null
-  citation_class?: string | null
-  downloads?: number | null
-  views?: number | null
-}
-
-/** A single OpenAIRE research product (flattened shape, `abstract` = prose only). */
-export interface OaResearchProduct {
-  id: string // OpenAIRE id, bare (no "50|" prefix)
-  type?: string | null // publication | dataset | software | other
-  instance_type?: string | null // "Article" | "Preprint" | "Review" | …
-  title?: string | null
-  authors?: OaAuthor[] | null
-  publication_date?: string | null // "YYYY-MM-DD"
-  abstract?: string | null
-  doi?: string | null // bare DOI, direct
-  url?: string | null // best access URL (often the doi.org resolver)
-  publisher?: string | null
-  journal?: string | null // container / venue
-  citations?: number | null // convenience mirror of metrics.citation_count
-  open_access_color?: string | null // "gold" | "hybrid" | "bronze" | null
-  is_green?: boolean | null
-  is_in_diamond_journal?: boolean | null
-  peer_reviewed?: boolean | null
-  hosted_by?: string[] | null
-  collected_from?: string[] | null
-  subjects?: string[] | null
-  metrics?: OaMetrics | null
-  language?: string | { code?: string | null } | null
-}
-
 // ---------------------------------------------------------------------------
 // Wire schemas
 // ---------------------------------------------------------------------------
@@ -66,13 +22,13 @@ export interface OaResearchProduct {
 // traceability, so fields the app does not read must survive the parse
 // (`warnings`, `pid_mismatch`, `apc`, `explore_url`, …).
 
-const oaAuthorSchema = z.looseObject({
+export const oaAuthorSchema = z.looseObject({
   name: z.string().nullish(),
   orcid: z.string().nullish(),
   affiliation: z.string().nullish(),
 })
 
-const oaMetricsSchema = z.looseObject({
+export const oaMetricsSchema = z.looseObject({
   influence: z.number().nullish(),
   influence_class: z.string().nullish(),
   popularity: z.number().nullish(),
@@ -84,6 +40,9 @@ const oaMetricsSchema = z.looseObject({
   downloads: z.number().nullish(),
   views: z.number().nullish(),
 })
+
+export type OaAuthor = z.infer<typeof oaAuthorSchema>
+export type OaMetrics = z.infer<typeof oaMetricsSchema>
 
 /** Fields both wire shapes carry under the same name. */
 const oaProductCommon = {
@@ -115,6 +74,15 @@ export const oaProductEnvelopeSchema = z.looseObject({
   abstract: z.string().nullish(),
 })
 
+export type OaProductEnvelope = z.infer<typeof oaProductEnvelopeSchema>
+
+/**
+ * The internal research product: the envelope's flattened shape, `abstract` = the
+ * record's prose only. A contract record maps onto it (`text` becomes `abstract`
+ * only when `text_source` is `description`).
+ */
+export type OaResearchProduct = OaProductEnvelope
+
 /**
  * Contract `ProductRecord` (mcp-openaire plan 07 §4): the prose moved to `text`,
  * and `text_source` says whether `text` is that prose or a field card. The marker
@@ -125,3 +93,5 @@ export const oaProductRecordSchema = z.looseObject({
   text: z.string(),
   text_source: z.enum([OPENAIRE_TEXT_SOURCE.description, OPENAIRE_TEXT_SOURCE.card]),
 })
+
+export type OaProductRecord = z.infer<typeof oaProductRecordSchema>

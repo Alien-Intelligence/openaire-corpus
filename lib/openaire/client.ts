@@ -22,12 +22,15 @@ import "server-only"
 import {
   MCP_CLIENT_NAME,
   MCP_CLIENT_VERSION,
+  MCP_ERROR_BODY_PREVIEW_CHARS,
   MCP_ERROR_CODE,
   MCP_PROTOCOL_VERSION,
+  MCP_SSE_DATA_PREFIX,
   OPENAIRE_MCP_RETRY_ATTEMPTS,
   OPENAIRE_MCP_RETRY_BASE_MS,
   OPENAIRE_MCP_RETRY_CAP_MS,
   OPENAIRE_MCP_TIMEOUT_MS,
+  OPENAIRE_PRODUCT_DETAILS_TOOL,
   OPENAIRE_RESOLVE_CONCURRENCY,
   OPENAIRE_TEXT_SOURCE,
 } from "@/lib/constants"
@@ -136,7 +139,7 @@ export class OpenaireClient {
    * failure.
    */
   async getResearchProduct(identifier: string): Promise<OaResearchProduct> {
-    const outcome = await this.callTool("openaire_get_research_product_details", {
+    const outcome = await this.callTool(OPENAIRE_PRODUCT_DETAILS_TOOL, {
       identifier,
     })
     return this.toProduct(outcome, identifier)
@@ -174,7 +177,7 @@ export class OpenaireClient {
    * never stored as an abstract.
    */
   private toProduct(outcome: McpOkOutcome, identifier: string): OaResearchProduct {
-    const tool = "openaire_get_research_product_details"
+    const tool = OPENAIRE_PRODUCT_DETAILS_TOOL
     if (outcome.shape === "envelope") {
       const parsed = oaProductEnvelopeSchema.safeParse(outcome.data)
       if (!parsed.success) {
@@ -248,7 +251,7 @@ export class OpenaireClient {
     if (!res.ok) {
       const body = await res.text().catch(() => "")
       throw new McpError(
-        `OpenAIRE MCP initialize failed (HTTP ${res.status}): ${body.slice(0, 200)}`,
+        `OpenAIRE MCP initialize failed (HTTP ${res.status}): ${body.slice(0, MCP_ERROR_BODY_PREVIEW_CHARS)}`,
       )
     }
     // Stateless mcp-base → no header; that's fine, callers omit it.
@@ -306,7 +309,7 @@ export class OpenaireClient {
           // Likely a stale session — drop it so the retry re-initializes.
           this.sessionPromise = null
           const body = await res.text().catch(() => "")
-          throw new McpError(`OpenAIRE MCP HTTP 400 calling ${name}: ${body.slice(0, 200)}`)
+          throw new McpError(`OpenAIRE MCP HTTP 400 calling ${name}: ${body.slice(0, MCP_ERROR_BODY_PREVIEW_CHARS)}`)
         }
         if (!res.ok) {
           throw new McpError(`OpenAIRE MCP HTTP ${res.status} calling ${name}`)
@@ -316,11 +319,11 @@ export class OpenaireClient {
         let envelope: JsonRpcEnvelope
         if (ct.includes("text/event-stream")) {
           const text = await res.text()
-          const dataLine = text.split("\n").find((l) => l.startsWith("data: "))
+          const dataLine = text.split("\n").find((l) => l.startsWith(MCP_SSE_DATA_PREFIX))
           if (!dataLine) {
             throw new McpError(`OpenAIRE MCP SSE response had no data line for ${name}`)
           }
-          envelope = JSON.parse(dataLine.slice(6)) as JsonRpcEnvelope
+          envelope = JSON.parse(dataLine.slice(MCP_SSE_DATA_PREFIX.length)) as JsonRpcEnvelope
         } else {
           envelope = (await res.json()) as JsonRpcEnvelope
         }
